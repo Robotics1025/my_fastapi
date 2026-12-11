@@ -24,7 +24,6 @@ pipeline {
         
         stage("build podman image") {
             steps {
-                // Fixed: Using double quotes and combined the build/tag logic
                 sh "podman build -t ${IMAGE_NAME}:${BUILD_NUMBER} ."
                 sh "podman tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest"
             }
@@ -40,7 +39,6 @@ pipeline {
         
         stage("run podman container") {
             steps {
-                // Fixed: Changed to DOUBLE quotes so ${CONTAINER_NAME} expands
                 sh "podman rm -f ${CONTAINER_NAME} || true"
                 sh "podman run -d --name ${CONTAINER_NAME} -p 8090:8000 ${IMAGE_NAME}:${BUILD_NUMBER}"
             }
@@ -60,18 +58,17 @@ pipeline {
             echo "========always========"
         }
         success {
-            // send a success email notification
             echo "========sending  email notification ........"
-            emailext{
-                     subject: "✅ SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
-                The pipeline ${env.JOB_NAME} has succeeded.
-                
-                Build URL: ${env.BUILD_URL}
-                Status: ${currentBuild.currentResult}
-            """,
-            to: 'joelmugole70email@example.com' 
-            }
+            emailext(
+                subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: """
+                    The pipeline ${env.JOB_NAME} has succeeded.
+
+                    Build URL: ${env.BUILD_URL}
+                    Status: ${currentBuild.currentResult}
+                """,
+                to: "joelmugole70email@example.com"
+            )
         }
         failure {
             echo "========pipeline execution failed========"
