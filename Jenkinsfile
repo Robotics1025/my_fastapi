@@ -61,7 +61,17 @@ pipeline {
         }
         success {
             // send a success email notification
-            echo "========pipeline execution succeeded========"
+            echo "========sending  email notification ........"
+            emailext{
+                     subject: "✅ SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+            body: """
+                The pipeline ${env.JOB_NAME} has succeeded.
+                
+                Build URL: ${env.BUILD_URL}
+                Status: ${currentBuild.currentResult}
+            """,
+            to: 'joelmugole70email@example.com' 
+            }
         }
         failure {
             echo "========pipeline execution failed========"
