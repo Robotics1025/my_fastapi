@@ -24,7 +24,7 @@ pipeline {
         
         stage("build podman image") {
             steps {
-                sh "podman build -t ${IMAGE_NAME}:${BUILD_NUMBER} ."
+                sh "podman build -f Containerfile -t ${IMAGE_NAME}:${BUILD_NUMBER} ."
                 sh "podman tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest"
             }
             post {
